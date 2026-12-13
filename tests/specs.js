@@ -132,6 +132,21 @@
     [...D2.querySelectorAll('.btn')].find(b => b.textContent.startsWith('Start build')).click(); await wait(80);
     ok(L2.state().done.every(Boolean), 'all tools kept'); eq(L2.state().picks, {}); eq(L2.state().builds, 2);
   });
+  await it('colour pairs are readable in both themes (WCAG ratios)', () => {
+    const lum = hex => { const c = hex.trim().replace('#', '').match(/../g).map(x => parseInt(x, 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+    const root = D2.documentElement, sw = D2.getElementById('lights');
+    for (let pass = 0; pass < 2; pass++) {
+      const v = n => getComputedStyle(root).getPropertyValue(n);
+      const th = root.dataset.theme;
+      ok(ratio(v('--paint'), v('--wall')) >= 4.5, th + ': tool outlines on the tool wall');
+      ok(ratio(v('--ink'), v('--wall')) >= 4.5, th + ': tool wall text');
+      ok(ratio(v('--ink'), v('--paper')) >= 4.5, th + ': body text');
+      ok(ratio(v('--blue'), v('--paper')) >= 4.5, th + ': pencil notes');
+      ok(ratio(v('--num'), v('--paper')) >= 4.5, th + ': sheet numbers');
+      sw.click();
+    }
+  });
   await it('reset asks twice; cancelling either keeps everything', () => {
     let asked = 0; W2.confirm = () => { asked++; return asked === 1; };
     L2.resetAll(); eq(asked, 2); ok(L2.state().done[0], 'kept');
