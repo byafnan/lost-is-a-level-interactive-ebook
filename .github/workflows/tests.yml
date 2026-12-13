@@ -1,0 +1,20 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run browser tests in headless Chrome
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=20000 \
+            --dump-dom http://localhost:8765/tests/test.html > results.html
+          grep -o 'ALL PASS ([0-9]*)' results.html || { grep -o '✗[^<]*' results.html; grep -o 'FAIL [0-9/]*' results.html; exit 1; }

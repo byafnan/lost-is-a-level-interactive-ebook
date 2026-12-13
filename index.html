@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lost Is a Level · a workbench book</title>
+<meta name="description" content="A playable little book for when you feel lost: eight build sheets, eight tools, one thing to build.">
+<meta name="theme-color" content="#b48d5c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2710%27 fill=%27%23f2c94c%27/%3E%3Cpath d=%27M9 13h20l5-3h5v12h-5l-5-3H9zM20 19h6v20a3 3 0 0 1-6 0z%27 fill=%27%232b2a27%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* WORLD  a maker's workbench: pegboard wall, graph-paper build sheets, masking tape, pencil, safety orange
+   PROGRESS  a shadow board: painted tool outlines that fill in as you finish each sheet
+   TYPE  Bricolage Grotesque (printed) + Caveat (pencil, only for the reader's marks and margin notes) */
+html[data-theme="dark"]{
+  --board:#2a2622;--board-dark:#1b1815;--hole:#0c0a08;
+  --paper:#173a63;--paper-2:#12304f;--grid:rgba(214,232,255,.13);
+  --ink:#eef4fb;--ink-2:#b9c9dc;--blue:#ffe08a;--blue-2:#a8d4ff;
+  --orange:#ff6a33;--orange-ink:#1a0b03;--tape:#e2bd55;--green:#8fdcae;--red:#ffb199;
+  --card:#1d4573;--num:#ff8a5c;--hl:rgba(255,106,51,.4);--field:rgba(8,24,44,.35);--on-board:#eadfcf;--btn2:#ffe08a;--btn2-ink:#1a1407;--tape-blend:normal;--pencil:#d7e3f0;
+  color-scheme:dark}
+:root{
+  --board:#b48d5c;--board-dark:#8c6a40;--hole:#3b2914;
+  --paper:#f6f0e1;--paper-2:#ece3d0;--grid:rgba(30,58,95,.11);
+  --ink:#2b2a27;--ink-2:#5a554b;--blue:#1e3a5f;--blue-2:#2f5a8f;
+  --orange:#ff5a1f;--orange-ink:#2b1408;--tape:rgba(242,201,76,.82);--green:#2f7d4f;--red:#9b2c12;
+  --card:#fffdf6;--num:#b23a0b;--hl:rgba(242,201,76,.7);--field:rgba(255,255,255,.55);--on-board:#2a1a08;--btn2:#1e3a5f;--btn2-ink:#f6f0e1;--tape-blend:multiply;
+  --pencil:#4a4f57;
+  --f-d:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-h:"Caveat","Segoe Print","Bradley Hand",cursive;
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;accent-color:var(--orange);
+}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;color:var(--ink);font:17px/1.55 var(--f-d);font-optical-sizing:auto;overflow-x:clip}
+html{background:
+    radial-gradient(circle at 14px 14px,var(--hole) 0 3.2px,rgba(0,0,0,.18) 3.6px,transparent 4.6px) 0 0/28px 28px,
+    var(--board)}
+::selection{background:var(--tape);color:var(--ink)}
+input,textarea{caret-color:var(--orange)}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:var(--board-dark)}
+::-webkit-scrollbar-thumb{background:var(--paper-2);border:3px solid var(--board-dark);border-radius:8px}
+html{scrollbar-color:var(--paper-2) var(--board-dark)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px;box-shadow:0 0 0 7px var(--paper)}
+h1,h2,h3{margin:0;line-height:1.02;letter-spacing:-.025em;text-wrap:balance;font-weight:800}
+p{margin:0 0 .75em;text-wrap:pretty}
+a{color:var(--blue-2);text-underline-offset:3px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hand{font-family:var(--f-h);font-weight:600;color:var(--blue);font-size:1.32em;line-height:1.15}
+.muted{color:var(--ink-2)}
+#app{max-width:1080px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 14px 48px}
+
+/* paper + tape */
+.paper{position:relative;background:
+   linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,
+   linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,var(--paper);
+  border-radius:3px;box-shadow:0 14px 28px -10px rgba(45,25,5,.55),0 2px 5px rgba(45,25,5,.25)}
+.tape{position:absolute;height:28px;width:110px;background:var(--tape);mix-blend-mode:var(--tape-blend);
+  clip-path:polygon(2% 8%,10% 0,20% 10%,32% 2%,45% 9%,58% 0,70% 8%,84% 1%,96% 9%,100% 50%,97% 92%,86% 100%,72% 91%,60% 100%,46% 92%,33% 100%,20% 92%,8% 100%,0 88%);
+  box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.tape.tl{top:-12px;left:18px;transform:rotate(-6deg)}.tape.tr{top:-12px;right:18px;transform:rotate(5deg)}
+.tape.tc{top:-14px;left:50%;transform:translateX(-50%) rotate(-2deg)}
+
+/* buttons */
+.btn{appearance:none;border:2px solid var(--ink);background:var(--orange);color:var(--orange-ink);font-weight:750;
+  padding:.62em 1.1em;border-radius:10px;letter-spacing:-.005em;line-height:1.1;
+  box-shadow:0 4px 0 -1px var(--ink),0 8px 14px -6px rgba(0,0,0,.35);transition:transform .12s var(--ease),box-shadow .12s var(--ease),background .2s}
+.btn:hover{background:#ff6d38}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 -1px var(--ink),0 3px 6px -3px rgba(0,0,0,.3)}
+.btn[disabled]{background:var(--paper-2);color:var(--ink-2);border-color:var(--ink-2);box-shadow:none;cursor:not-allowed;
+  background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.06) 6px 8px)}
+.btn.ghost{background:var(--paper);color:var(--ink)}.btn.ghost:hover{background:var(--card)}
+.btn.blue{background:var(--btn2);color:var(--btn2-ink);border-color:var(--ink)}.btn.blue:hover{filter:brightness(1.12)}
+.btn.btn[disabled]{background:var(--paper-2);color:var(--ink-2);border-color:var(--ink-2);box-shadow:none;cursor:not-allowed;filter:none;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.08) 6px 8px)}
+.btn.small{font-size:.86em;padding:.45em .8em}
+.switch{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:30;display:grid;justify-items:center;gap:4px;
+  width:64px;padding:10px 0 6px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);
+  box-shadow:0 8px 16px -8px rgba(0,0,0,.55)}
+.switch .slot{position:relative;width:18px;height:40px;border-radius:5px;background:var(--board-dark);box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.switch .lever{position:absolute;left:1px;right:1px;height:22px;top:1px;border-radius:4px;background:linear-gradient(#fff8ea,#d9ccb4);border:1.5px solid #6b5a43;transition:top .22s var(--ease)}
+.switch[aria-checked="false"] .lever{top:15px}
+.switch .scr{width:4px;height:4px;border-radius:50%;background:var(--ink-2)}
+.switch .lbl{font:800 .7rem/1 var(--f-d);letter-spacing:.06em;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{appearance:none;border:2px dashed var(--blue);background:transparent;color:var(--blue);border-radius:999px;padding:.38em .9em;font-weight:650}
+.chip[aria-pressed="true"]{background:var(--blue);color:var(--paper);border-style:solid}
+
+/* ---------- bench (home) ---------- */
+.masthead{display:grid;gap:18px;margin:8px 0 30px}
+.titletape{position:relative;justify-self:start;padding:18px 26px 14px;background:var(--tape);transform:rotate(-1.6deg);
+  clip-path:polygon(0 6%,3% 0,9% 7%,16% 1%,24% 6%,33% 0,45% 5%,58% 0,70% 6%,82% 1%,92% 5%,100% 0,98% 50%,100% 96%,92% 100%,80% 94%,66% 100%,52% 95%,38% 100%,24% 94%,12% 100%,2% 95%);
+  box-shadow:0 6px 14px -8px rgba(0,0,0,.4)}
+.titletape h1{font-size:clamp(44px,11vw,104px);line-height:.86;letter-spacing:-.045em;font-weight:800;font-variation-settings:"opsz" 96}
+.titletape h1 span{display:block;color:var(--orange-ink)}
+.titletape h1 em{font-style:normal;color:#a8340a}
+.lede{max-width:46ch;background:var(--paper);padding:14px 18px;border-radius:3px;transform:rotate(.6deg);justify-self:start;
+  box-shadow:0 10px 22px -12px rgba(45,25,5,.6);font-size:1.02rem}
+.lede p:last-child{margin:0}
+.nametag{display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.nametag input{border:0;border-bottom:2px dashed var(--blue);background:transparent;font-family:var(--f-h);font-size:1.5em;color:var(--blue);width:12ch;padding:0 2px}
+.nametag input::placeholder{color:color-mix(in srgb,var(--blue) 68%,transparent)}
+
+.shadowboard{position:relative;margin:0 0 34px;padding:22px 16px 16px;border-radius:6px;background:rgba(60,38,14,.16);
+  box-shadow:inset 0 0 0 2px rgba(59,41,20,.25)}
+.shadowboard h2{font-size:1.05rem;letter-spacing:.01em;color:var(--on-board);margin-bottom:12px;font-weight:750}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(min-width:760px){.tools{grid-template-columns:repeat(8,1fr)}}
+.tool{position:relative;aspect-ratio:1/1.15;display:grid;place-items:center;border-radius:8px}
+.tool svg{width:70%;height:70%;margin-bottom:10px;overflow:visible}
+.tool .ghost{fill:rgba(255,90,31,.1);stroke:color-mix(in srgb,var(--orange) 60%,transparent);stroke-width:1.4;stroke-dasharray:3 2.5;stroke-linejoin:round}
+.tool .real{fill:var(--ink);stroke:var(--ink);stroke-width:1;stroke-linejoin:round}
+.tool .real .acc{fill:var(--orange)}
+.tool .hook{position:absolute;top:3px;left:50%;width:8px;height:12px;margin-left:-4px;border:3px solid #5a5a5a;border-bottom:0;border-radius:6px 6px 0 0}
+.tool .lbl{position:absolute;bottom:-4px;left:-6px;right:-6px;text-align:center;white-space:nowrap;font:600 .72rem/1 var(--f-d);color:var(--on-board)}
+.tool.new svg{animation:hang 1.4s var(--ease) both;transform-origin:50% 0}
+@keyframes hang{0%{transform:translateY(-40px) rotate(-18deg);opacity:0}35%{opacity:1}55%{transform:translateY(0) rotate(9deg)}75%{transform:rotate(-4deg)}100%{transform:none}}
+
+.sheets{display:grid;grid-template-columns:1fr;gap:26px 22px;list-style:none;margin:0;padding:0}
+@media(min-width:560px){.sheets{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.sheets{grid-template-columns:repeat(4,1fr)}}
+.sheetcard{display:block;width:100%;text-align:left;border:0;padding:24px 16px 40px;min-height:168px;color:inherit;font:inherit;
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.sheetcard:hover:not([aria-disabled="true"]){transform:rotate(0) translateY(-4px)!important;box-shadow:0 22px 34px -14px rgba(45,25,5,.6),0 2px 5px rgba(45,25,5,.25)}
+.sheetcard .no{font:700 1.7rem/1 var(--f-h);color:var(--num);display:block;margin-bottom:4px}
+.sheetcard h3{font-size:1.32rem;margin-bottom:6px}
+.sheetcard p{font-size:.92rem;color:var(--ink-2);margin:0}
+.sheetcard[aria-disabled="true"]{cursor:not-allowed;background:var(--paper-2);filter:saturate(.6)}
+.sheetcard[aria-disabled="true"] h3,.sheetcard[aria-disabled="true"] p{opacity:.55}
+.sheetcard .state{position:absolute;right:12px;bottom:10px;font:700 1.05rem/1 var(--f-h)}
+.stamp{display:inline-block;border:3px solid currentColor;border-radius:6px;padding:2px 8px 0;font:800 .82rem/1.3 var(--f-d);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-8deg);opacity:.85}
+.stamp.done{color:var(--green)}
+.colophon{margin-top:42px;display:grid;gap:16px}
+@media(min-width:760px){.colophon{grid-template-columns:1.3fr 1fr}}
+.colophon .paper{padding:18px 20px;font-size:.93rem}
+.colophon .paper p:last-child{margin:0}
+.copy{color:var(--on-board);font-size:.85rem;margin-top:18px}
+
+/* ---------- a level ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 auto 18px;max-width:720px}
+@media(max-width:860px){.topbar,.masthead{padding-right:70px}}
+.topbar .where{font:700 1.4rem/1 var(--f-h);color:var(--on-board)}
+.sheet{max-width:720px;margin:0 auto;padding:40px clamp(18px,5vw,48px) 34px}
+.sheet header{margin-bottom:22px}
+.sheet header .no{font:700 2rem/1 var(--f-h);color:var(--num)}
+.sheet h2{font-size:clamp(34px,8vw,56px);letter-spacing:-.04em;margin:4px 0 12px;font-variation-settings:"opsz" 72}
+.sheet .hook{font-size:1.12rem;max-width:50ch;margin:0}
+.part{padding:24px 0;border-top:2px dashed color-mix(in srgb,var(--blue) 32%,transparent)}
+.part h3{font-size:1.25rem;margin-bottom:10px}
+.part > p{max-width:60ch}
+.note{font-family:var(--f-h);font-weight:600;font-size:1.36rem;line-height:1.15;color:var(--blue);margin:.4em 0 .6em;transform:rotate(-.6deg)}
+.note::before{content:"↳ ";color:var(--orange)}
+.mark{font:700 1.35rem/1.1 var(--f-h);color:var(--pencil)}
+.field{display:block;margin-top:14px}
+.field span{display:block;font-weight:700;margin-bottom:6px;max-width:60ch}
+.field textarea{width:100%;min-height:92px;resize:vertical;padding:10px 12px;border-radius:6px;
+  border:2px dashed color-mix(in srgb,var(--blue) 50%,transparent);background:var(--field);font:600 1.4rem/1.2 var(--f-h);color:var(--blue)}
+.field textarea:focus{border-style:solid;border-color:var(--blue);background:var(--card);outline:none;box-shadow:none}
+.field textarea::placeholder{color:color-mix(in srgb,var(--blue) 68%,transparent)}
+.finish{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:22px;border-top:2px dashed color-mix(in srgb,var(--blue) 32%,transparent)}
+.finish .mark{flex:1 1 220px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:650;z-index:50;
+  box-shadow:0 10px 24px -8px rgba(0,0,0,.5);animation:rise .35s var(--ease) both}
+@keyframes rise{from{transform:translate(-50%,14px);opacity:0}}
+
+/* L1 tower */
+.tower{display:flex;flex-direction:column-reverse;align-items:center;gap:3px;height:270px;justify-content:flex-start;padding:10px 0 0;border-bottom:4px solid var(--ink)}
+.block{width:min(220px,70%);height:22px;border:2px solid var(--ink);border-radius:3px;background:var(--paper-2);transition:transform .5s var(--ease),opacity .5s,background .3s}
+.block.on{background:var(--orange)}
+.block.loose{transform:translateX(14px) rotate(7deg);background:#f0b089}
+.block.gone{opacity:.0}
+.meter{display:flex;gap:4px;margin:12px 0}
+.meter i{flex:1;height:10px;border:1.5px dashed var(--ink-2);border-radius:2px}
+.meter i.on{background:var(--blue);border:1.5px solid var(--blue)}
+
+/* L2 race */
+.lane{margin:14px 0}
+.lane b{display:block;font-size:.95rem;margin-bottom:4px}
+.track{position:relative;height:34px;border:2px solid var(--ink);border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0 21px,var(--grid) 21px 22px)}
+.track .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue);transition:width .25s linear}
+.track.b .fill{background:var(--orange)}
+.track .wall{position:absolute;top:-6px;bottom:-6px;width:6px;background:var(--ink);border-radius:2px}
+.track .wall.broken{background:transparent;border-left:2px dashed var(--ink-2)}
+.track .lbl{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:700 1.15rem/1 var(--f-h);color:var(--ink)}
+.learned{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.learned .stamp{transform:rotate(-3deg);color:var(--blue)}
+
+/* L3 map */
+.map{position:relative;width:calc(100% - 30px);max-width:440px;aspect-ratio:1;margin:8px 0 26px 26px;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);touch-action:none;
+  background:linear-gradient(var(--grid),var(--grid)) 50% 0/2px 100% no-repeat,linear-gradient(var(--grid),var(--grid)) 0 50%/100% 2px no-repeat}
+.map .q{position:absolute;width:50%;height:50%;display:grid;place-items:center;text-align:center;font:700 1.3rem/1 var(--f-h);color:color-mix(in srgb,var(--blue) 82%,transparent);padding:6px}
+.map .q.on{color:var(--blue);background:rgba(242,201,76,.32)}
+.map .ax{position:absolute;font-size:.8rem;font-weight:700;color:var(--ink-2)}
+.map .ax.x{bottom:-26px;right:0}.map .ax.y{left:-24px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.pin{position:absolute;width:44px;height:44px;margin:-40px 0 0 -12px;border:0;padding:0;background:none;touch-action:none;cursor:grab}
+.pin svg{width:44px;height:44px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
+.pin:active{cursor:grabbing}
+.readout{min-height:5.2em}
+.readout h4{margin:0 0 4px;font-size:1.25rem}
+
+/* L4 flow */
+.flowwrap{display:grid;gap:14px}
+@media(min-width:620px){.flowwrap{grid-template-columns:300px 1fr;align-items:start}}
+.flow{position:relative;width:calc(100% - 26px);max-width:300px;aspect-ratio:1;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);margin-left:22px;margin-bottom:22px}
+.flow svg{position:absolute;inset:0;width:100%;height:100%}
+.flow .ax{position:absolute;font-size:.78rem;font-weight:700;color:var(--ink-2)}
+.flow .ax.x{bottom:-22px;right:0}.flow .ax.y{left:-22px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.gauge{height:14px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--paper-2)}
+.gauge i{display:block;height:100%;width:0;background:var(--green);transition:width .2s linear}
+.mood{font:700 1.7rem/1 var(--f-h)}
+
+/* L5 sort */
+.pile{position:relative;height:150px;margin:8px 0 14px}
+.card5{position:absolute;inset:0;margin:auto;width:min(340px,100%);height:120px;display:grid;place-items:center;text-align:center;padding:14px;
+  background:var(--card);border:2px solid var(--ink);border-radius:8px;font-weight:700;font-size:1.1rem;box-shadow:0 8px 16px -8px rgba(0,0,0,.4);transition:transform .45s var(--ease),opacity .45s}
+.card5.l{transform:translateX(-120%) rotate(-14deg);opacity:0}.card5.r{transform:translateX(120%) rotate(14deg);opacity:0}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bin{border:2px dashed var(--ink-2);border-radius:8px;padding:10px;min-height:80px;font-size:.88rem}
+.bin b{display:block;margin-bottom:4px}
+.pager{position:fixed;right:14px;bottom:14px;z-index:40;width:min(330px,calc(100% - 28px));background:#262a24;color:#d8f3c4;border:3px solid #111;border-radius:14px;padding:14px;
+  box-shadow:0 18px 30px -10px rgba(0,0,0,.6);animation:buzz .5s steps(2) 3,rise .3s var(--ease) both}
+.pager .scr{background:#a8c58e;color:#1d2a14;border-radius:6px;padding:8px 10px;font:700 1rem/1.25 ui-monospace,Consolas,monospace;margin-bottom:10px}
+.pager .row{gap:6px}.pager .chip{border-color:#d8f3c4;color:#d8f3c4;font-size:.85rem}
+.pager .chip[aria-pressed="true"]{background:#d8f3c4;color:#1d2a14}
+@keyframes buzz{50%{transform:translateX(3px)}}
+
+/* L6 dials */
+.dials{display:grid;gap:18px}
+.dial label{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px}
+.dial input[type=range]{width:100%;height:36px;-webkit-appearance:none;appearance:none;background:transparent}
+.dial input[type=range]::-webkit-slider-runnable-track{height:22px;border:2px solid var(--ink);border-radius:4px;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%),#f2c94c}
+.dial input[type=range]::-moz-range-track{height:22px;border:2px solid var(--ink);border-radius:4px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%),#f2c94c}
+.dial input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:34px;margin-top:-8px;background:var(--orange);border:2px solid var(--ink);border-radius:5px}
+.dial input[type=range]::-moz-range-thumb{width:20px;height:32px;background:var(--orange);border:2px solid var(--ink);border-radius:5px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.quad div{border:2px dashed var(--ink-2);border-radius:8px;padding:10px;font-size:.9rem;transition:background .25s,border-color .25s}
+.quad div b{display:block;font-size:1.05rem}
+.quad div.on{background:var(--tape);border:2px solid var(--ink);color:#1a1407}
+.quiz{display:grid;gap:12px;margin-top:8px}
+.quiz .qq{padding:10px 0;border-bottom:1px dashed color-mix(in srgb,var(--blue) 30%,transparent)}
+.quiz .qq p{font-weight:650;margin-bottom:6px}
+
+/* L7 board */
+.boardgame{width:100%;max-width:420px;display:block;margin:6px auto 10px}
+.boardgame .sq{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.boardgame .sq.end{fill:var(--tape)}
+.boardgame .tok{fill:var(--orange);stroke:var(--ink);stroke-width:2;transition:transform .35s var(--ease)}
+.boardgame text{font:700 13px var(--f-d);fill:var(--ink)}
+.boardgame.over .sq{fill:var(--paper-2)}
+.laps{font:700 1.3rem/1.2 var(--f-h);color:var(--blue);min-height:1.4em}
+
+/* L8 */
+.timer{position:sticky;top:8px;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--card)}
+.timer .out{font:800 2.4rem/1 var(--f-d);font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:4.2ch}
+.group{margin-top:18px}
+.group > h4{font-size:1.15rem;margin:0 0 2px}
+.circles{display:grid;gap:8px;margin-top:8px}
+.circ{position:relative;text-align:left;border:2px dashed transparent;background:var(--field);border-radius:8px;padding:10px 18px;font:600 1.3rem/1.2 var(--f-h);color:var(--blue)}
+.circ:hover{border-color:color-mix(in srgb,var(--blue) 40%,transparent)}
+.circ svg{position:absolute;inset:-8px -10px;width:calc(100% + 20px);height:calc(100% + 16px);pointer-events:none;overflow:visible}
+.circ svg path{fill:none;stroke:var(--orange);stroke-width:3;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900}
+.circ[aria-pressed="true"] svg path{animation:draw .6s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.empty{border:2px dashed color-mix(in srgb,var(--blue) 35%,transparent);border-radius:8px;padding:10px 12px;color:var(--ink-2);font-size:.92rem}
+.ticket{position:relative;margin:18px 0;padding:22px 20px 18px;background:var(--card);border:2px solid var(--ink);border-radius:6px;
+  background-image:radial-gradient(circle at 0 50%,var(--paper) 0 12px,transparent 13px),radial-gradient(circle at 100% 50%,var(--paper) 0 12px,transparent 13px)}
+.ticket .tno{font:800 .8rem/1 var(--f-d);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.ticket .tline{font:600 1.55rem/1.2 var(--f-h);color:var(--blue);margin:10px 0 0}
+.ticket .tk{display:block;font:700 .78rem/1 var(--f-d);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:2px}
+.ticket .tline b{color:var(--ink);font-weight:700;background:linear-gradient(transparent 60%,var(--hl) 60%)}
+.ticket .tstamp{position:absolute;right:14px;top:10px}
+
+/* end */
+.end h2{font-size:clamp(40px,10vw,76px)}
+.counter{font:800 clamp(64px,16vw,120px)/.9 var(--f-d);color:var(--orange);letter-spacing:-.05em}
+.danger{margin-top:28px;padding-top:18px;border-top:2px dashed color-mix(in srgb,var(--blue) 32%,transparent)}
+.btn.warn{background:var(--paper);border-color:var(--red);color:var(--red);box-shadow:0 4px 0 -1px var(--red)}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<button class="switch" id="lights" role="switch" aria-checked="true" aria-label="Workshop lights"><span class="scr"></span><span class="slot"><span class="lever"></span></span><span class="scr"></span><span class="lbl">lights</span></button>
+<main id="app"></main>
+<p class="sr" id="say" aria-live="polite"></p>
+<noscript><p style="background:#f6f0e1;padding:16px;margin:16px">This book is something you play, so it needs JavaScript switched on.</p></noscript>
+<script>
+/* Lost Is a Level, by Afnan Amirruddin. Ideas sparked by a letter from Dan Koe, retold in my own words. */
+(function () {
+'use strict';
+const LL = window.LL = {};
+const KEY = 'lostlevel.v1';
+const N = 8;
+
+/* ---------- state ---------- */
+function defaults() {
+  return { v: 1, name: '', done: Array(N).fill(false), ans: {}, pin: null, dials: [20, 20], picks: {}, builds: 1, beeps: [], fresh: -1 };
+}
+// Merge saved data over the defaults; wrong types are dropped, so bad data can't break the book.
+function repair(raw) {
+  const d = defaults();
+  if (!raw || typeof raw !== 'object' || raw.v !== 1) return d;
+  if (typeof raw.name === 'string') d.name = raw.name.slice(0, 40);
+  if (Array.isArray(raw.done)) d.done = d.done.map((_, i) => raw.done[i] === true);
+  if (raw.ans && typeof raw.ans === 'object') for (const k in raw.ans) if (typeof raw.ans[k] === 'string') d.ans[k] = raw.ans[k];
+  if (raw.pin && typeof raw.pin.x === 'number' && typeof raw.pin.y === 'number') d.pin = { x: clamp01(raw.pin.x), y: clamp01(raw.pin.y) };
+  if (Array.isArray(raw.dials) && raw.dials.length === 2 && raw.dials.every(n => typeof n === 'number')) d.dials = raw.dials.map(n => Math.max(0, Math.min(100, n)));
+  if (raw.picks && typeof raw.picks === 'object') for (const k of ['brand', 'content', 'product']) if (typeof raw.picks[k] === 'string') d.picks[k] = raw.picks[k];
+  if (Number.isInteger(raw.builds) && raw.builds > 0) d.builds = raw.builds;
+  if (Array.isArray(raw.beeps)) d.beeps = raw.beeps.filter(b => b && typeof b.doing === 'string' && typeof b.feel === 'string').slice(-20);
+  return d;
+}
+function clamp01(n) { return Math.max(0, Math.min(1, n)); }
+function load() { try { return repair(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return defaults(); } }
+let warned = false;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch (e) { if (!warned && document.body) { warned = true; toast('This browser won’t let the book save. Your answers last until you close the tab.'); } return false; }
+}
+function erase() { try { localStorage.removeItem(KEY); } catch (e) { /* storage blocked: nothing to erase */ } }
+
+/* ---------- rules (pure, tested) ---------- */
+const unlocked = (i, st) => i === 0 || !!st.done[i - 1];
+// Explore (x) × commit (y): the four identity statuses James Marcia described, in plain names.
+function quadrant(x, y) {
+  if (x < .5 && y < .5) return 'fog';
+  if (x < .5) return 'map';
+  if (y < .5) return 'browse';
+  return 'build';
+}
+// Skill vs challenge on a 0–100 scale; flow is the band where they roughly match.
+function flowZone(skill, challenge, band = 14) {
+  if (challenge - skill > band) return 'anxious';
+  if (skill - challenge > band) return 'bored';
+  return 'flow';
+}
+// Differentiation (make it yours) × integration (put it out there).
+function maker(d, i) {
+  const D = d >= 50, I = i >= 50;
+  return D && I ? 'builder' : D ? 'hermit' : I ? 'cog' : 'spectator';
+}
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+// The ticket's stamp comes from the reader's own words, so every ticket looks a little different.
+function stampFor(text) {
+  const h = hash(text || 'blank');
+  const colors = ['#ff5a1f', '#1e3a5f', '#2f7d4f', '#9b2c12'];
+  const shapes = ['circle', 'hex', 'square'];
+  return { color: colors[h % 4], shape: shapes[(h >>> 3) % 3], tilt: ((h >>> 6) % 21) - 10 };
+}
+function ticket(st) {
+  const p = st.picks;
+  if (!p.brand || !p.content || !p.product) return null;
+  return { no: st.builds, who: st.name.trim(), brand: p.brand, content: p.content, product: p.product };
+}
+Object.assign(LL, { KEY, N, defaults, repair, unlocked, quadrant, flowZone, maker, stampFor, ticket, hash });
+
+/* ---------- content ---------- */
+const TOOLS = [
+  { id: 'hammer', name: 'Hammer', d: 'M5 9h24l5-3h6v14h-6l-5-3H5zM19 17h7v26a3.5 3.5 0 0 1-7 0z' },
+  { id: 'pencil', name: 'Pencil', d: 'M19 3h10v33l-5 9-5-9z' },
+  { id: 'tape', name: 'Tape measure', d: 'M10 8h24a6 6 0 0 1 6 6v24H10a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6zM22 16a7 7 0 1 0 0.01 0zM40 33h5v5h-5z' },
+  { id: 'level', name: 'Spirit level', d: 'M18 2h12v44H18zM21 18h6v12h-6z' },
+  { id: 'watch', name: 'Stopwatch', d: 'M20 2h8v6h-8zM24 9a17 17 0 1 1-0.01 0zM23 16v12h8v-3h-5v-9z' },
+  { id: 'wrench', name: 'Wrench', d: 'M15 3a11 11 0 0 0 5 18v21a4 4 0 0 0 8 0V21a11 11 0 0 0 5-18v10l-5 3h-8l-5-3z' },
+  { id: 'driver', name: 'Screwdriver', d: 'M18 2h12l1 4v14l-3 4h-8l-3-4V6zM22 24h4v16l-2 6-2-6z' },
+  { id: 'saw', name: 'Saw', d: 'M13 2h22v14H13zM18 6v6h12V6zM15 16h18l-2 30-3-3-2 3-2-3-2 3-3-3z' }
+];
+
+const LEVELS = [
+  { title: 'Nothing holds still', hook: 'Nobody gets to “make it” and coast. Things fall apart unless you keep feeding them.', tool: 0 },
+  { title: 'Build first, learn on the way', hook: 'Studying everything before you start is the slow road. Pick a thing, hit a wall, learn just that.', tool: 1 },
+  { title: 'Where you’re standing', hook: 'Feeling lost has a shape. Find your corner on the map.', tool: 2 },
+  { title: 'The flow channel', hook: 'Too hard and you panic. Too easy and you go numb. Somewhere between, the clock disappears.', tool: 3 },
+  { title: 'Rest or drift?', hook: 'Rest is something you choose. Drifting is what happens when you don’t.', tool: 4 },
+  { title: 'Four kinds of maker', hook: 'Two pulls: become more you, and be useful to others. Most people answer one, or neither.', tool: 5 },
+  { title: 'Two kinds of games', hook: 'Some games end when you win. The other kind is played so it never has to end.', tool: 6 },
+  { title: 'The 30-minute build', hook: 'Nine questions, one timer, one ticket. Your mind will say you’re not ready. Write anyway.', tool: 7 }
+];
+
+const PROJECTS = {
+  'a song on guitar': [['your fingers can’t reach the chord', 'the G shape'], ['strumming sounds messy', 'down, down, up'], ['the chorus is too fast', 'slow practice']],
+  'a tiny website': [['the page is blank white', 'basic HTML'], ['it looks rough', 'a little CSS'], ['nobody can see it', 'free hosting']],
+  'a short video': [['no idea what to say', 'a three-line script'], ['the audio sounds hollow', 'record in a small soft room'], ['it runs nine minutes', 'cutting hard']],
+  'a recipe zine': [['the recipes live in your head', 'writing steps'], ['the photos look sad', 'daylight, shot from above'], ['how do you even print it', 'the one-sheet fold']]
+};
+
+const QUAD = {
+  fog: ['Fog', 'Not much tried, nothing picked. This is what “lost” actually feels like from the inside.'],
+  map: ['Handed a map', 'Committed early, to a road someone else drew. Steady, until whoever drew it changes course.'],
+  browse: ['Forever browsing', 'Trying things on. A good place to pass through, and a trap if you live there. Course after course, tab after tab.'],
+  build: ['Building', 'You tried things, then picked one and went all in. Still unsure, and moving anyway.']
+};
+
+const MAKERS = {
+  spectator: ['Spectator', 'Watches other people build. Comfy stool, great view, empty bench.'],
+  cog: ['Cog', 'Part of something bigger, but swappable. Most jobs live here.'],
+  hermit: ['Hermit', 'Makes something unique that nobody ever sees.'],
+  builder: ['Builder', 'Makes something only they could make, and puts it in front of people who need it.']
+};
+
+const QUIZ = [
+  ['Fills sketchbooks for years, shows nobody.', 'hermit'],
+  ['Six hours of other people’s build videos tonight.', 'spectator'],
+  ['Clears the work queue every day. Could be swapped out by Friday.', 'cog'],
+  ['Teaches the budgeting trick that saved them, as a cheap template.', 'builder']
+];
+
+const SORT = [
+  ['A nap you decided to take', 'rest', 'Chosen, with an end. That’s rest.'],
+  ['“One more video” at 1 a.m.', 'drift', 'Nobody chose the fifth one.'],
+  ['A walk with the phone at home', 'rest', 'A goal you can actually finish: walk, breathe, return.'],
+  ['Opening the fridge for the ninth time', 'drift', 'The body looking for a task.'],
+  ['Reading a novel for the joy of it', 'rest', 'Attention pointed somewhere. That’s the point.'],
+  ['Reviews of things you’ll never buy', 'drift', 'Worry wearing a research costume.'],
+  ['Cooking slowly, no rush', 'rest', 'Clear steps, quick feedback. Almost flow.'],
+  ['Refreshing the same three apps', 'drift', 'A loop, not a choice.']
+];
+
+const QUESTIONS = [
+  { id: 'brand', title: 'Why you', sub: 'the part no one can copy', qs: [
+    'What have you been quietly obsessed with for years, paid or not?',
+    'What did you figure out for yourself that other people still struggle with?',
+    'Who were you two years ago, and what did that person need?'] },
+  { id: 'content', title: 'Who would know you', sub: 'how you join something bigger', qs: [
+    'Who is a few steps behind you on the same road?',
+    'Where do those people gather, online or off?',
+    'A year from now, what do you want them saying about you?'] },
+  { id: 'product', title: 'What you’d make', sub: 'how it keeps going', qs: [
+    'What is the smallest thing that would move them one step: a post, a guide, a template, a tool?',
+    'What would you need to learn to make it?',
+    'What would make it hard enough to keep you interested?'] }
+];
+
+const WRITES = [
+  ['l1', 'What are you waiting to “have figured out” before you start?', 'e.g. which skill is the safe one'],
+  ['l2', 'One small thing you could build in the next 30 days:', 'small enough to finish, big enough to teach you'],
+  ['l3', 'One move that would push your pin up and to the right:', ''],
+  ['l4a', 'Where in your week are you bored?', ''],
+  ['l4b', 'Where are you overwhelmed?', ''],
+  ['l5', 'One kind of drifting you’d trade for rest you actually choose:', ''],
+  ['l6', 'Something only you could make, and who it would help:', ''],
+  ['l7', 'If your job (or school) is one round, what bigger game could it fund or teach you?', '']
+];
+QUESTIONS.forEach(g => g.qs.forEach((q, k) => WRITES.push([g.id + k, q, ''])));
+Object.assign(LL, { TOOLS, LEVELS, PROJECTS, QUAD, MAKERS, QUIZ, SORT, QUESTIONS, WRITES });
+
+/* ---------- tiny DOM helper ---------- */
+function h(tag, attrs, ...kids) {
+  const [t, ...cls] = tag.split('.');
+  const el = document.createElement(t);
+  if (cls.length) el.className = cls.join(' ');
+  for (const k in attrs || {}) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'on') for (const e in v) el.addEventListener(e, v[e]);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+  return el;
+}
+const svgNS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, ...kids) {
+  const el = document.createElementNS(svgNS, tag);
+  for (const k in attrs || {}) el.setAttribute(k, attrs[k]);
+  for (const c of kids.flat()) if (c) el.append(c.nodeType ? c : String(c));
+  return el;
+}
+function toolSvg(t, real) {
+  return svg('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true' },
+    svg('path', { d: t.d, class: real ? 'real' : 'ghost', 'fill-rule': 'evenodd' }));
+}
+
+/* ---------- app ---------- */
+let S = load();
+// Theme lives in its own key so it follows the device, not the bench.
+const TKEY = 'lostlevel.theme';
+function theme(t) {
+  document.documentElement.dataset.theme = t;
+  const sw = document.getElementById('lights');
+  sw.setAttribute('aria-checked', t === 'light'); 
+  document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#2a2622' : '#b48d5c';
+}
+let saved = null; try { saved = localStorage.getItem(TKEY); } catch (e) { /* no storage */ }
+theme(saved === 'dark' || saved === 'light' ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.getElementById('lights').addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  theme(t); try { localStorage.setItem(TKEY, t); } catch (e) { /* no storage */ }
+});
+LL.state = () => S;
+const app = document.getElementById('app');
+let cleanups = [];
+function onLeave(fn) { cleanups.push(fn); }
+let firstMount = true;
+function mount(view, title) {
+  app.replaceChildren(view);
+  document.title = (title ? title + ' · ' : '') + 'Lost Is a Level';
+  window.scrollTo(0, 0);
+  const hd = app.querySelector('h1, h2');
+  if (hd && !firstMount) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); }
+  firstMount = false;
+}
+function say(msg) { const el = document.getElementById('say'); el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 50); }
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  say(msg);
+  const t = h('div.toast', { 'aria-hidden': 'true' }, msg);
+  document.body.append(t); setTimeout(() => t.remove(), 2600);
+}
+function route() {
+  // stop the previous sheet's timers before the next view builds its own
+  cleanups.forEach(f => f()); cleanups = [];
+  const m = location.hash.match(/^#\/(level\/(\d)|end)$/);
+  if (m && m[1] === 'end') return S.done[N - 1] ? endView() : go('');
+  if (m && m[2]) {
+    const i = +m[2] - 1;
+    if (i >= 0 && i < N && unlocked(i, S)) return levelView(i);
+  }
+  benchView();
+}
+function go(hash) { if (location.hash === '#' + hash || (!hash && !location.hash)) route(); else location.hash = hash; }
+window.addEventListener('hashchange', route);
+// Another tab saved: take its newer state so this tab doesn't write old data over it.
+window.addEventListener('storage', e => { if (e.key === KEY) { S = load(); route(); } });
+
+function benchView() {
+  const earned = S.done.filter(Boolean).length;
+  const fresh = S.fresh; S.fresh = -1; save();
+  const nameInput = h('input', { id: 'name', value: S.name, maxlength: 40, placeholder: 'your name', autocomplete: 'off',
+    on: { input: e => { S.name = e.target.value; save(); } } });
+  const view = h('div', {},
+    h('header.masthead', {},
+      h('div.titletape', {}, h('h1', {}, h('span', {}, 'Lost'), h('span', {}, 'is a ', h('em', {}, 'level')))),
+      h('div.lede', {},
+        h('p', {}, 'A little book you play on a workbench. Eight build sheets, eight tools, and at the end, one real thing to build. About 30 minutes.'),
+        h('p.nametag', {}, h('label', { for: 'name' }, 'This bench belongs to'), nameInput))),
+    h('section.shadowboard', { 'aria-labelledby': 'sb' },
+      h('h2', { id: 'sb' }, earned === N ? 'Every tool is home. Go build.' : `Tool wall · ${earned} of ${N} back on their hooks`),
+      h('div.tools', {}, TOOLS.map((t, i) => h('div.tool' + (fresh === i ? '.new' : ''), { title: t.name },
+        h('span.hook'), toolSvg(t, S.done[i]), h('span.lbl', {}, S.done[i] ? t.name : h('span.sr', {}, t.name + ' (not earned yet)')))))),
+    h('ol.sheets', { 'aria-label': 'Build sheets' }, LEVELS.map((L, i) => {
+      const open = unlocked(i, S), tilt = [-1.6, 1.2, -.8, 1.8, -1.2, .9, -1.9, 1.4][i];
+      return h('li', {}, h('button.sheetcard.paper', {
+        style: `transform:rotate(${tilt}deg)`, 'aria-disabled': open ? null : 'true',
+        'aria-label': `Sheet ${i + 1}: ${L.title}${S.done[i] ? ', built' : open ? '' : ', locked until sheet ' + i + ' is built'}`,
+        on: { click: () => open ? go('/level/' + (i + 1)) : toast(`Still clamped. Build sheet ${i} first.`) }
+      }, h('span.tape.tc'), h('span.no', {}, 'no. ' + (i + 1)), h('h3', {}, L.title), h('p', {}, L.hook),
+        h('span.state', {}, S.done[i] ? h('span.stamp.done', {}, 'built') : open ? h('span', { style: 'color:var(--num)' }, 'open', h('span', { 'aria-hidden': 'true' }, ' →')) : h('span.muted', {}, 'locked'))));
+    })),
+    S.done[N - 1] ? h('p', { style: 'margin-top:26px' }, h('button.btn', { on: { click: () => go('/end') } }, 'Your ticket and what comes next →')) : null,
+    h('footer.colophon', {},
+      h('div.paper', {}, h('span.tape.tl'),
+        h('p', {}, 'The ideas here were sparked by Dan Koe’s letter ', h('a', { href: 'https://x.com/thedankoe/status/2132159151375876178', target: '_blank', rel: 'noopener' }, '“I’m 30. If you feel lost in your 20s, read this”'),
+          '. I retold them in my own words and turned them into things to do. Read his original too.'),
+        h('p.muted', {}, 'Also on the bench: ', h('a', { href: 'https://byafnan.github.io/fix-your-life-interactive-ebook/' }, 'Fix Your Life'), ', the first book.')),
+      h('div.paper', {}, h('span.tape.tr'),
+        h('p', {}, 'Everything you write stays in this browser. Nothing is sent anywhere.'),
+        h('p.muted', {}, 'Each browser keeps its own copy. Clearing site data clears the bench.'))),
+    h('p.copy', {}, '© Afnan Amirruddin. All rights reserved. Shared for viewing and learning.'));
+  mount(view);
+}
+
+/* level shell: header, the level's parts, finish row */
+function levelView(i) {
+  const L = LEVELS[i];
+  const st = { ready: S.done[i] && (i < N - 1 || !!ticket(S)) };
+  const finishBtn = h('button.btn', { disabled: !st.ready, on: { click: finish } }, S.done[i] ? (i === N - 1 ? 'To the end' : 'Back to the bench') : `Hang up the ${TOOLS[L.tool].name.toLowerCase()}`);
+  const finishMark = h('p.mark', {}, S.done[i] ? 'Built. Change anything you like.' : 'Play the sheet and the tool comes off the bench.');
+  const ctx = {
+    ready() { if (!st.ready) { st.ready = true; finishBtn.disabled = false; finishMark.textContent = 'Done. The tool is in your hand. Hang it up.'; } },
+    write: (key) => writeField(key)
+  };
+  function finish() {
+    if (!S.done[i]) { S.done[i] = true; S.fresh = i; save(); }
+    go(i === N - 1 ? '/end' : '');
+  }
+  const body = BUILD[i](ctx);
+  mount(h('div', {},
+    h('nav.topbar', {}, h('button.btn.ghost.small', { on: { click: () => go('') } }, h('span', { 'aria-hidden': 'true' }, '← '), 'Bench'), h('span.where', {}, `sheet ${i + 1} of ${N}`)),
+    h('article.sheet.paper', { 'aria-labelledby': 'lt' }, h('span.tape.tl'), h('span.tape.tr'),
+      h('header', {}, h('span.no', {}, 'no. ' + (i + 1)), h('h2', { id: 'lt' }, L.title), h('p.hook', {}, L.hook)),
+      body,
+      h('div.finish', {}, finishMark, finishBtn))), `Sheet ${i + 1}: ${L.title}`);
+}
+function writeField(key) {
+  const w = WRITES.find(x => x[0] === key);
+  const ta = h('textarea', { id: 'w-' + key, placeholder: w[2] || 'write in pencil…', maxlength: 600,
+    on: { input: e => { S.ans[key] = e.target.value; save(); } } });
+  ta.value = S.ans[key] || '';
+  return h('label.field', { for: 'w-' + key }, h('span', {}, w[1]), ta);
+}
+const part = (title, ...kids) => h('section.part', {}, title ? h('h3', {}, title) : null, ...kids);
+const note = (t) => h('p.note', {}, t);
+
+const BUILD = [
+/* 1: entropy tower */
+ctx => {
+  const blocks = Array.from({ length: 10 }, () => h('div.block.on'));
+  const meter = h('div.meter', { 'aria-hidden': 'true' }, blocks.map(() => h('i.on')));
+  const status = h('p.mark', { 'aria-live': 'polite' }, 'Watch it for a few seconds first.');
+  let taps = 0, state = blocks.map(() => 2); // 2 solid, 1 loose, 0 gone
+  function paint() {
+    blocks.forEach((b, k) => { b.className = 'block' + (state[k] === 2 ? ' on' : state[k] === 1 ? ' loose' : ' gone'); });
+    [...meter.children].forEach((m, k) => m.className = state[k] === 2 ? 'on' : '');
+  }
+  const timer = setInterval(() => {
+    const live = state.map((s, k) => s ? k : -1).filter(k => k >= 0);
+    if (!live.length) return;
+    const k = live[Math.floor(Math.random() * live.length)];
+    state[k] = state[k] - 1; paint();
+  }, 900);
+  onLeave(() => clearInterval(timer));
+  const feed = h('button.btn', { on: { click: () => {
+    const k = state.findIndex(s => s < 2); if (k >= 0) state[k] = 2; paint();
+    taps++;
+    status.textContent = taps < 10 ? `Taps: ${taps}. Still wobbling. Keep going.` : `Taps: ${taps}. You never get to stop tapping. Good news: you just showed you can keep it up.`;
+    if (taps === 10) ctx.ready();
+  } } }, 'Tap a block back in');
+  return [
+    part('', h('p', {}, 'Most of us picked up a promise somewhere: finish school, land the job, and the ground stops moving. It never stopped moving for anyone. Careers and skills always had a use-by date. It just wasn’t printed on the box.'),
+      h('p', {}, 'Physics has a word for it: entropy. Leave a thing alone, whether a body, a skill, a garden or a plan, and it slides toward mess. Stopping is the risky move.')),
+    part('Keep the tower standing', h('p', {}, 'Blocks work loose on their own. Tap to put energy back in. Get to ten.'),
+      h('div.tower', { 'aria-hidden': 'true' }, blocks), meter, h('div.row', {}, feed), status),
+    part('', note('New tech just made the wobble louder. It was always there.'), ctx.write('l1'))
+  ];
+},
+/* 2: build-first race */
+ctx => {
+  let pick = null, running = false, timer = 0;
+  const chips = h('div.row', { role: 'group', 'aria-label': 'Pick a project' });
+  const fillA = h('div.fill'), fillB = h('div.fill'), lblA = h('span.lbl'), lblB = h('span.lbl');
+  const trackA = h('div.track', {}, fillA, lblA), trackB = h('div.track.b', { tabindex: -1, 'aria-label': 'Build-first racer' }, fillB, lblB);
+  const learned = h('div.learned');
+  const prompt = h('div.row');
+  const go2 = h('button.btn', { disabled: true, on: { click: start } }, 'Start both');
+  Object.keys(PROJECTS).forEach(p => chips.append(h('button.chip', { 'aria-pressed': 'false', on: { click: e => {
+    if (running) return; pick = p; [...chips.children].forEach(c => c.setAttribute('aria-pressed', c === e.target)); go2.disabled = false;
+  } } }, p)));
+  function start() {
+    running = true; go2.disabled = true; learned.replaceChildren(); prompt.replaceChildren();
+    const walls = PROJECTS[pick], at = [28, 55, 80];
+    [...trackB.querySelectorAll('.wall')].forEach(w => w.remove());
+    const wallEls = at.map(p => { const w = h('span.wall', { style: `left:${p}%` }); trackB.append(w); return w; });
+    let a = 0, b = 0, wi = 0, blocked = false;
+    clearInterval(timer);
+    timer = setInterval(() => {
+      a = Math.min(a + .35, 22); fillA.style.width = a + '%'; lblA.textContent = 'chapter ' + Math.max(1, Math.round(a / 2.2)) + ' of 40';
+      if (blocked) return;
+      if (wi < 3 && b >= at[wi] - 1) {
+        blocked = true; lblB.textContent = 'stuck';
+        const learnBtn = h('button.btn.blue.small', { on: { click: () => {
+            wallEls[wi].classList.add('broken'); learned.append(h('span.stamp', {}, 'learned: ' + walls[wi][1]));
+            wi++; blocked = false; prompt.replaceChildren(); lblB.textContent = ''; trackB.focus();
+          } } }, 'Learn just that, keep going');
+        prompt.replaceChildren(h('p.mark', { style: 'flex:1 1 100%;margin:0' }, `Stuck: ${walls[wi][0]}.`), learnBtn);
+        say(`Stuck: ${walls[wi][0]}.`); learnBtn.focus({ preventScroll: true });
+        return;
+      }
+      b = Math.min(b + 1.1, 100); fillB.style.width = b + '%';
+      if (b >= 100) {
+        clearInterval(timer); running = false; lblB.textContent = 'built v1';
+        const msg = `You built ${pick} and learned three real skills. The other road is still on chapter ${Math.round(a / 2.2)}.`;
+        prompt.replaceChildren(note(msg)); say(msg);
+        ctx.ready();
+      }
+    }, 80);
+  }
+  onLeave(() => clearInterval(timer));
+  return [
+    part('', h('p', {}, 'The usual way: take the whole course, learn every button, then try to make something, and freeze, because now you have to actually decide.'),
+      h('p', {}, 'The faster way: choose the thing first. Hit a wall. Learn exactly what gets you over it. Repeat. The skills arrive in the order you need them.')),
+    part('Race the two roads', h('p', {}, 'Pick a project, then start both racers.'), chips,
+      h('div.lane', {}, h('b', {}, 'Learn everything first'), trackA),
+      h('div.lane', {}, h('b', {}, 'Build first'), trackB), prompt, learned, h('div.row', {}, go2)),
+    part('', note('Which skill to learn matters less than how fast you can learn any of them.'), ctx.write('l2'))
+  ];
+},
+/* 3: explore × commit map */
+ctx => {
+  const map = h('div.map', { role: 'group', 'aria-label': 'Map: how much you have tried (left to right) and committed (bottom to top)' });
+  const qs = { map: h('div.q', { style: 'left:0;top:0' }, 'Handed a map'), build: h('div.q', { style: 'left:50%;top:0' }, 'Building'),
+    fog: h('div.q', { style: 'left:0;top:50%' }, 'Fog'), browse: h('div.q', { style: 'left:50%;top:50%' }, 'Forever browsing') };
+  map.append(...Object.values(qs), h('span.ax.x', {}, 'tried lots →'), h('span.ax.y', {}, 'committed →'));
+  const pin = h('button.pin', { 'aria-label': 'Your pin. Drag it, or use the arrow keys.' });
+  pin.append(svg('svg', { viewBox: '0 0 44 44' }, svg('circle', { cx: 14, cy: 12, r: 10, fill: '#ff5a1f', stroke: '#2b2a27', 'stroke-width': 2 }),
+    svg('path', { d: 'M14 22 L12 42', style: 'stroke:var(--ink)', 'stroke-width': 3, 'stroke-linecap': 'round' })));
+  map.append(pin);
+  const read = h('div.readout', { 'aria-live': 'polite' }, h('p.mark', {}, 'Drag the pin to where you honestly are.'));
+  let p = S.pin || { x: .2, y: .2 };
+  function place(moved) {
+    pin.style.left = p.x * 100 + '%'; pin.style.top = (1 - p.y) * 100 + '%';
+    const q = quadrant(p.x, p.y);
+    for (const k in qs) qs[k].classList.toggle('on', k === q && (moved || S.pin));
+    if (moved || S.pin) { read.replaceChildren(h('h4', {}, QUAD[q][0]), h('p', {}, QUAD[q][1])); }
+    if (moved) { S.pin = p; save(); ctx.ready(); }
+  }
+  function fromEvent(e) { const r = map.getBoundingClientRect(); p = { x: clamp01((e.clientX - r.left) / r.width), y: clamp01(1 - (e.clientY - r.top) / r.height) }; place(true); }
+  pin.addEventListener('pointerdown', e => { pin.setPointerCapture(e.pointerId); pin.onpointermove = fromEvent; });
+  pin.addEventListener('pointerup', () => { pin.onpointermove = null; });
+  map.addEventListener('click', e => { if (e.target !== pin && !pin.contains(e.target)) fromEvent(e); });
+  pin.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[e.key];
+    if (!d) return; e.preventDefault(); p = { x: clamp01(p.x + d[0]), y: clamp01(p.y + d[1]) }; place(true);
+  });
+  place(false);
+  if (S.pin) ctx.ready();
+  return [
+    part('', h('p', {}, 'In the 1960s the psychologist James Marcia, building on Erik Erikson, interviewed students about their careers and beliefs. He sorted them by two things: how much they had explored, and whether they had committed to anything.'),
+      h('p', {}, 'Mix those two and you get four places to stand.')),
+    part('Measure where you stand', map, read),
+    part('', note('Building your own thing is the trick that does both at once: you commit to a project, and the project drags you into trying things.'), ctx.write('l3'))
+  ];
+},
+/* 4: flow channel game */
+ctx => {
+  const W = 100;
+  const dot = svg('circle', { r: 4.5, fill: '#ff5a1f', stroke: '#2b2a27', 'stroke-width': 1.5 });
+  const chart = svg('svg', { viewBox: `0 0 ${W} ${W}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+    svg('polygon', { points: `0,${W} 0,${W - 14} ${W - 14},0 ${W},0 ${W},14 14,${W}`, style: 'fill:color-mix(in srgb,var(--green) 24%,transparent);stroke:var(--green)', 'stroke-width': .6 }),
+    svg('text', { x: 8, y: 22, 'font-size': 7, style: 'fill:var(--red)', 'font-weight': 700 }, 'anxious'),
+    svg('text', { x: 64, y: 92, 'font-size': 7, style: 'fill:var(--blue)', 'font-weight': 700 }, 'bored'),
+    svg('text', { x: 38, y: 58, 'font-size': 7, style: 'fill:var(--green)', 'font-weight': 700, transform: 'rotate(-45 46 54)' }, 'flow'), dot);
+  const flow = h('div.flow', {}, chart, h('span.ax.x', {}, 'skill →'), h('span.ax.y', {}, 'challenge →'));
+  const mood = h('p.mood', { 'aria-live': 'polite' }, 'press start');
+  const gaugeFill = h('i'), gauge = h('div.gauge', { role: 'progressbar', 'aria-label': 'Seconds in flow', 'aria-valuemin': 0, 'aria-valuemax': 10, 'aria-valuenow': 0 }, gaugeFill);
+  let skill = 10, chal = 10, inFlow = 0, raf = 0, last = 0, won = false, lastZ = '';
+  const practice = h('button.btn.blue', { disabled: true, on: { click: () => { skill = Math.min(100, skill + 7); } } }, 'Practise');
+  const startBtn = h('button.btn', { on: { click: () => { lastZ = ''; skill = 10; chal = 10; inFlow = 0; won = false; practice.disabled = false; startBtn.textContent = 'Restart'; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); } } }, 'Start');
+  function tick(t) {
+    const dt = Math.min(.1, (t - last) / 1000); last = t;
+    chal = Math.min(100, chal + dt * 6);
+    const z = flowZone(skill, chal);
+    if (z === 'flow') inFlow += dt;
+    dot.setAttribute('cx', skill); dot.setAttribute('cy', W - chal);
+    if (z !== lastZ) { lastZ = z; mood.textContent = z === 'flow' ? 'bubble dead centre: you’re in flow' : z === 'anxious' ? 'tilting into panic: practise!' : 'tilting into boredom: let the job catch up'; }
+    mood.style.color = z === 'flow' ? 'var(--green)' : z === 'anxious' ? 'var(--red)' : 'var(--blue)';
+    gaugeFill.style.width = Math.min(100, inFlow * 10) + '%'; gauge.setAttribute('aria-valuenow', Math.min(10, Math.floor(inFlow)));
+    if (inFlow >= 10 && !won) { won = true; ctx.ready(); mood.textContent = 'Ten seconds dead level. Hang it up.'; practice.disabled = true; startBtn.focus(); return; }
+    if (chal >= 100 || skill >= 100) { mood.textContent = 'top of the chart. Restart and try again.'; practice.disabled = true; startBtn.focus(); lastZ = ''; return; }
+    raf = requestAnimationFrame(tick);
+  }
+  onLeave(() => cancelAnimationFrame(raf));
+  return [
+    part('', h('p', {}, 'Leave a mind with nothing to do and it wanders toward worry. It’s built to scan for danger, and there are many more ways for things to go wrong than right.'),
+      h('p', {}, 'The psychologist Mihaly Csikszentmihalyi called the way out flow: attention pulled into one goal, so there’s nothing left over to worry with. It needs a challenge that roughly matches your skill.')),
+    part('Stay in the channel', h('p', {}, 'Life keeps getting harder by itself. Tap Practise to keep up, but not too far ahead. Spend ten seconds in the green.'),
+      h('div.flowwrap', {}, flow, h('div', {}, mood, gauge, h('div.row', { style: 'margin-top:14px' }, startBtn, practice)))),
+    part('', note('Too hard, and you freeze before you begin. Too easy, and you drift off halfway. Look for both in your own week.'), ctx.write('l4a'), ctx.write('l4b'))
+  ];
+},
+/* 5: rest or drift + beeper */
+ctx => {
+  let k = 0; const tally = { rest: [], drift: [] };
+  const pile = h('div.pile'); const say = h('p.note', { 'aria-live': 'polite' }, 'Sort the pile. No wrong answers, just honest ones.');
+  const restBin = h('div.bin', {}, h('b', {}, 'Rest (chosen)')), driftBin = h('div.bin', {}, h('b', {}, 'Drift (default)'));
+  function top() { pile.replaceChildren(k < SORT.length ? h('div.card5', {}, SORT[k][0]) : h('div.card5', {}, 'Pile sorted.')); if (k) say(k < SORT.length ? 'Next card: ' + SORT[k][0] : 'Pile sorted.'); }
+  function sort(which) {
+    if (k >= SORT.length) return;
+    const card = pile.firstChild, item = SORT[k];
+    card.classList.add(which === 'rest' ? 'l' : 'r');
+    tally[which].push(item[0]);
+    (which === 'rest' ? restBin : driftBin).append(h('div', {}, item[0]));
+    say.textContent = which === item[1] ? item[2] : `Most people would call that ${item[1]}. Your call. The test: did you choose it, and does it end?`;
+    k++; setTimeout(top, 320);
+    if (k === SORT.length) ctx.ready();
+  }
+  top();
+  // the beeper: one random buzz while you're on this sheet
+  let pager = null, back = null;
+  // return focus to where the reader was if it sat inside the beeper
+  function closePager() { if (!pager) return; const inside = pager.contains(document.activeElement); pager.remove(); pager = null; if (inside && back) back.focus(); }
+  const beepAt = setTimeout(() => {
+    back = document.activeElement; const ans = {};
+    const pick = (key, label, opts) => h('div', {}, h('p', { style: 'margin:6px 0 4px;font-size:.85rem' }, label),
+      h('div.row', { role: 'group', 'aria-label': label }, opts.map(o => h('button.chip', { 'aria-pressed': 'false', on: { click: e => {
+        ans[key] = o; [...e.target.parentNode.children].forEach(c => c.setAttribute('aria-pressed', c === e.target));
+        if (ans.doing && ans.feel) { S.beeps.push({ doing: ans.doing, feel: ans.feel, at: new Date().toISOString() }); save(); pager.querySelector('.scr').textContent = 'LOGGED. Back to the pile.'; say('Logged.'); setTimeout(closePager, 1400); }
+      } } }, o))));
+    pager = h('aside.pager', { 'aria-label': 'Beeper' }, h('div.scr', {}, 'BEEP BEEP. Quick: what are you doing, and how does it feel?'),
+      pick('doing', 'doing', ['sorting this', 'half here', 'something else']), pick('feel', 'feeling', ['into it', 'meh', 'restless']),
+      h('button.chip', { style: 'margin-top:10px', on: { click: closePager } }, 'Not now'));
+    document.body.append(pager);
+    say('Your beeper just went off. It is at the bottom of the screen.');
+  }, 6000 + Math.random() * 9000);
+  onLeave(() => { clearTimeout(beepAt); if (pager) pager.remove(); pager = null; });
+  return [
+    part('', h('p', {}, 'Rest is a goal you aim at. You pick it, you do it, it ends, and you come back fuller. Drift is what fills the hours when nothing was picked.')),
+    part('Sort the pile', pile, h('div.row', { style: 'justify-content:center' },
+      h('button.btn.blue', { on: { click: () => sort('rest') } }, h('span', { 'aria-hidden': 'true' }, '← '), 'Rest'), h('button.btn', { on: { click: () => sort('drift') } }, 'Drift', h('span', { 'aria-hidden': 'true' }, ' →'))), say,
+      h('div.bins', {}, restBin, driftBin)),
+    part('About that beeper', h('p', {}, 'Csikszentmihalyi gave people pagers that went off at random times. Each beep, they wrote down what they were doing and how they felt.'),
+      h('p', {}, 'The odd result: people hit flow more often at work than in their free time, and still wished they were somewhere else. Free time left room to worry. Work had goals, but not their own.'),
+      note('So the answer may be work you picked yourself, rather than more time off.'), ctx.write('l5'))
+  ];
+},
+/* 6: four makers */
+ctx => {
+  const [d0, i0] = S.dials;
+  const quad = h('div.quad');
+  const cells = {};
+  for (const k of ['hermit', 'builder', 'spectator', 'cog']) { cells[k] = h('div', {}, h('b', {}, MAKERS[k][0]), MAKERS[k][1]); quad.append(cells[k]); }
+  const dial = (label, idx, v) => {
+    const inp = h('input', { type: 'range', min: 0, max: 100, value: v, id: 'dial' + idx, on: { input: e => { S.dials[idx] = +e.target.value; save(); paint(); } } });
+    return h('div.dial', {}, h('label', { for: 'dial' + idx }, h('span', {}, label), h('span.hand', {}, idx ? 'put it out there' : 'make it yours')), inp);
+  };
+  let lastM = '';
+  function paint() { const m = maker(S.dials[0], S.dials[1]); for (const k in cells) cells[k].classList.toggle('on', k === m); if (lastM && m !== lastM) say('You are now a ' + MAKERS[m][0]); lastM = m; }
+  paint();
+  let answered = 0;
+  const quiz = h('div.quiz', {}, QUIZ.map(([text, right]) => {
+    const out = h('p.mark', { style: 'margin:6px 0 0', 'aria-live': 'polite' });
+    const row = h('div.row', { role: 'group', 'aria-label': text }, Object.keys(MAKERS).map(k => h('button.chip', { 'aria-pressed': 'false', on: { click: e => {
+      if (row.dataset.done) return; row.dataset.done = 1;
+      e.target.setAttribute('aria-pressed', 'true');
+      out.textContent = k === right ? 'Yes.' : `Hmm. I’d say ${MAKERS[right][0]}.`; out.style.color = k === right ? 'var(--green)' : 'var(--red)';
+      if (++answered === QUIZ.length) ctx.ready();
+    } } }, MAKERS[k][0])));
+    return h('div.qq', {}, h('p', {}, text), row, out);
+  }));
+  return [
+    part('', h('p', {}, 'Picture how a body grows: one cell splits into many, then they turn into different things (heart, bone, nerve), and those different things join up into one working whole.'),
+      h('p', {}, 'People need both moves too. Csikszentmihalyi called them differentiation (becoming more yourself) and integration (joining something bigger).')),
+    part('Turn the two dials', h('div.dials', {}, dial('Differentiation', 0, d0), dial('Integration', 1, i0)), quad,
+      note('A new skill on its own just makes a better Cog or a more talented Hermit.')),
+    part('Quick: who’s who?', quiz),
+    part('', note('Each thing you make adds a bit more you. Each person it helps ties you to something bigger.'), ctx.write('l6'))
+  ];
+},
+/* 7: finite vs infinite */
+ctx => {
+  const R = 130, cx = 160, cy = 160, n = 12;
+  const pos = k => { const a = -Math.PI / 2 + k / n * Math.PI * 2; return [cx + Math.cos(a) * R, cy + Math.sin(a) * R]; };
+  const board = svg('svg', { viewBox: '0 0 320 320', class: 'boardgame', role: 'img', 'aria-label': 'A circular game board with twelve squares' });
+  for (let k = 0; k < n; k++) { const [x, y] = pos(k); board.append(svg('rect', { x: x - 18, y: y - 18, width: 36, height: 36, rx: 5, class: 'sq' + (k === n - 1 ? ' end' : '') })); }
+  const [fx, fy] = pos(n - 1); board.append(svg('text', { x: fx - 12, y: fy + 4 }, 'WIN'));
+  const center = svg('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', style: 'font-size:16px' }, 'start');
+  const tok = svg('circle', { r: 11, class: 'tok', cx: 0, cy: 0 });
+  board.append(center, tok);
+  let at = 0, laps = 0, busy = false; const tried = { win: false, keep: false };
+  const place = () => { const [x, y] = pos(at); tok.setAttribute('transform', `translate(${x} ${y})`); };
+  place();
+  const lapsOut = h('p.laps', { 'aria-live': 'polite' });
+  const lessons = ['lap 1: you learned to ship', 'lap 2: you learned what people want', 'lap 3: you changed the rules a little', 'lap 4: you invited someone in', 'lap 5: the board got bigger'];
+  function walk(to, done) {
+    busy = true;
+    const step = () => { if (at === to) { busy = false; return done(); } at = (at + 1) % n; place(); setTimeout(step, matchMedia('(prefers-reduced-motion: reduce)').matches ? 20 : 140); };
+    step();
+  }
+  const win = h('button.btn.ghost', { on: { click: () => {
+    if (busy) return; board.classList.remove('over'); at = 0; place();
+    walk(n - 1, () => { board.classList.add('over'); center.textContent = 'GAME OVER'; lapsOut.textContent = 'You won the title. The game ended. Now what?'; tried.win = true; check(); });
+  } } }, 'Play to win');
+  const keep = h('button.btn', { on: { click: () => {
+    if (busy) return; board.classList.remove('over'); center.textContent = 'still playing'; at = 0; place();
+    walk(n - 1, () => { at = 0; place(); lapsOut.textContent = lessons[Math.min(laps, lessons.length - 1)] + (laps >= lessons.length - 1 ? ', again' : ''); laps++; tried.keep = true; check(); });
+  } } }, 'Play to keep playing');
+  function check() { if (tried.win && tried.keep) ctx.ready(); }
+  return [
+    part('', h('p', {}, 'James Carse, a religion professor, split games in two. A finite game is played to win, and then it’s over. An infinite game has no final whistle. The point is to keep it going.'),
+      h('p', {}, 'A job is mostly a finite game: a title, a raise, an end date someone else holds. Building your own thing is the bigger game. A job can sit inside it, as a way to learn, fund or meet people. Trouble starts when the job becomes the whole board.')),
+    part('Play both', board, h('div.row', { style: 'justify-content:center' }, win, keep), lapsOut),
+    part('', note('Games hook us with stakes, a clear goal, instant feedback and a challenge that grows as you do. A life can have all four, once you’re the one setting the goal.'), ctx.write('l7'))
+  ];
+},
+/* 8: the 30-minute build */
+ctx => {
+  let left = 30 * 60, tm = 0;
+  const out = h('span.out', { role: 'timer', 'aria-label': 'time left' }, '30:00');
+  const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  const startT = h('button.btn.blue.small', { on: { click: () => {
+    if (tm) { clearInterval(tm); tm = 0; startT.textContent = 'Resume'; return; }
+    startT.textContent = 'Pause';
+    tm = setInterval(() => { left = Math.max(0, left - 1); out.textContent = fmt(left); if (!left) { clearInterval(tm); tm = 0; toast('30 minutes. Pencils down, then circle.'); } }, 1000);
+  } } }, 'Start the timer');
+  onLeave(() => clearInterval(tm));
+  const groups = QUESTIONS.map(g => h('div.group', {}, h('h4', {}, g.title + ' ', h('span.muted', { style: 'font-weight:500' }, '· ' + g.sub)),
+    g.qs.map((_, k) => writeField(g.id + k))));
+  const circleBox = h('div');
+  const ticketBox = h('div');
+  const circlePath = 'M12 30 C 8 8, 60 4, 160 6 S 330 10, 340 28 S 300 58, 170 56 S 6 54, 14 26';
+  function renderCircles() {
+    circleBox.replaceChildren(...QUESTIONS.map(g => {
+      const answers = g.qs.map((_, k) => (S.ans[g.id + k] || '').trim()).filter(Boolean);
+      if (!answers.length) return h('div.group', {}, h('h4', {}, g.title), h('p.empty', {}, 'Nothing written here yet. Your answers above will show up here to circle.'));
+      if (S.picks[g.id] && !answers.includes(S.picks[g.id])) { delete S.picks[g.id]; save(); }
+      return h('div.group', {}, h('h4', {}, g.title), h('div.circles', { role: 'group', 'aria-label': 'Circle one answer for ' + g.title },
+        answers.map(a => h('button.circ', { 'aria-pressed': S.picks[g.id] === a ? 'true' : 'false', on: { click: () => { S.picks[g.id] = a; save(); renderCircles(); const b = [...circleBox.querySelectorAll('.circ')].find(x => x.textContent === a); if (b) b.focus(); } } },
+          a, svg('svg', { viewBox: '0 0 350 62', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, svg('path', { d: circlePath }))))));
+    }));
+    renderTicket();
+  }
+  function renderTicket() {
+    const t = ticket(S);
+    if (!t) { ticketBox.replaceChildren(h('p.empty', {}, 'Circle one answer in each of the three parts and your build ticket prints here.')); return; }
+    ctx.ready(); say('Your build ticket is printed below.');
+    const s = stampFor(t.brand + t.content + t.product);
+    ticketBox.replaceChildren(h('div.ticket', {},
+      h('div.tno', {}, `Build ticket no. ${t.no}${t.who ? ' · ' + t.who : ''}`),
+      h('span.tstamp', {}, stampSvg(s, 64)),
+      [['Why me', t.brand], ['Who it’s for', t.content], ['What I’ll make', t.product]].map(([k, v]) => h('p.tline', {}, h('span.tk', {}, k), h('b', {}, v)))),
+      h('div.row', {}, h('button.btn.ghost.small', { on: { click: () => downloadTicket(t, s) } }, 'Save the ticket as an image')));
+  }
+  // re-render circles when the reader comes back from writing
+  let sig = '', deb = 0;
+  const refresh = () => { const n = JSON.stringify(QUESTIONS.map(g => g.qs.map((_, k) => (S.ans[g.id + k] || '').trim()))); if (n !== sig) { sig = n; renderCircles(); } };
+  groups.forEach(g => g.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(refresh, 300); }));
+  onLeave(() => clearTimeout(deb));
+  refresh();
+  return [
+    part('', h('p', {}, 'Strip a business down and you find three parts, the same three you’re about to write. Why you: the angle nobody can copy. Who would know you: the people you share it with, which is how you join something bigger. What you’d make: the thing that keeps it going.'),
+      h('p', {}, 'None of it needs money to start. A one-person thing can make a little or a lot. You choose how far.')),
+    part('Set 30 minutes', h('div.timer', {}, out, startT, h('span.mark', {}, 'Your mind will say you don’t know enough yet. That’s the browsing talking.'))),
+    part('Write', ...groups),
+    part('Circle the first thing that feels alive', h('p', {}, 'One answer per part. If you’re torn, take the first one. You can change it later; that’s allowed.'), circleBox),
+    part('Your ticket', ticketBox)
+  ];
+}
+];
+LL.BUILD_COUNT = BUILD.length;
+
+function stampSvg(s, size) {
+  const shape = s.shape === 'circle' ? svg('circle', { cx: 32, cy: 32, r: 27 })
+    : s.shape === 'hex' ? svg('polygon', { points: '32,4 56,18 56,46 32,60 8,46 8,18' })
+    : svg('rect', { x: 7, y: 7, width: 50, height: 50, rx: 6 });
+  shape.setAttribute('fill', 'none'); shape.setAttribute('stroke', s.color); shape.setAttribute('stroke-width', 4);
+  return svg('svg', { viewBox: '0 0 64 64', width: size, height: size, style: `transform:rotate(${s.tilt}deg)`, 'aria-hidden': 'true' }, shape,
+    svg('text', { x: 32, y: 30, 'text-anchor': 'middle', fill: s.color, style: "font:800 11px 'Bricolage Grotesque',sans-serif;letter-spacing:1px" }, 'GO'),
+    svg('text', { x: 32, y: 44, 'text-anchor': 'middle', fill: s.color, style: "font:800 9px 'Bricolage Grotesque',sans-serif;letter-spacing:1px" }, 'BUILD'));
+}
+function downloadTicket(t, s) {
+  const c = document.createElement('canvas'), W = 1080, H = 1350; c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f6f0e1'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(30,58,95,.11)'; g.lineWidth = 2;
+  for (let x = 0; x < W; x += 44) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let y = 0; y < H; y += 44) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.fillStyle = 'rgba(242,201,76,.85)'; g.save(); g.translate(120, 150); g.rotate(-.03); g.fillRect(0, 0, 700, 120); g.restore();
+  g.fillStyle = '#2b2a27'; g.font = '800 92px "Bricolage Grotesque", sans-serif'; g.fillText('BUILD TICKET', 150, 245);
+  g.font = '700 34px "Bricolage Grotesque", sans-serif'; g.fillStyle = '#5a554b'; g.fillText(`no. ${t.no}${t.who ? '  ·  ' + t.who : ''}`, 150, 340);
+  g.save(); g.translate(880, 330); g.rotate(s.tilt * Math.PI / 180); g.strokeStyle = s.color; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 95, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = s.color; g.textAlign = 'center'; g.font = '800 40px "Bricolage Grotesque", sans-serif'; g.fillText('GO', 0, -6); g.fillText('BUILD', 0, 40); g.restore();
+  const lines = [['Why me', t.brand], ['Who it’s for', t.content], ['What I’ll make', t.product]];
+  let y = 500;
+  for (const [lead, val] of lines) {
+    g.fillStyle = '#5a554b'; g.font = '700 38px "Bricolage Grotesque", sans-serif'; g.fillText(lead, 150, y); y += 70;
+    g.fillStyle = '#1e3a5f'; g.font = '700 64px Caveat, cursive';
+    const ls = wrap(g, val, W - 300); if (ls.length > 3) { ls.length = 3; ls[2] += '…'; }
+    for (const ln of ls) { g.fillText(ln, 150, y); y += 70; }
+    y += 40;
+  }
+  g.fillStyle = '#5a554b'; g.font = '600 28px "Bricolage Grotesque", sans-serif'; g.fillText('Lost Is a Level · byafnan.github.io/lost-is-a-level-interactive-ebook', 150, H - 80);
+  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `build-ticket-${t.no}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+}
+function wrap(g, text, max) {
+  const out = []; let line = '';
+  for (const w of text.split(/\s+/)) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+
+function endView() {
+  const t = ticket(S);
+  mount(h('div', {},
+    h('nav.topbar', {}, h('button.btn.ghost.small', { on: { click: () => go('') } }, h('span', { 'aria-hidden': 'true' }, '← '), 'Bench'), h('span.where', {}, 'the end, sort of')),
+    h('article.sheet.paper.end', {}, h('span.tape.tc'),
+      h('h2', {}, 'Lost is a level.'),
+      h('p.hook', {}, 'Not a verdict. You don’t find the right thing by thinking hard enough. You find it by building the wrong ones, one after another, until something won’t let you put it down.'),
+      t ? h('p.note', {}, `Your ticket: ${t.product}, for ${t.content}.`) : null,
+      part('Builds started', h('p.counter', {}, String(S.builds)),
+        h('p', {}, 'This is the infinite game. When this build is done, or dead, start the next one. Your notes stay pinned up. Only the circles and the ticket get wiped.'),
+        h('button.btn', { on: { click: () => { S.builds++; S.picks = {}; save(); toast('Build no. ' + S.builds + '. Go.'); go('/level/' + N); } } }, `Start build no. ${S.builds + 1}`)),
+      h('div.danger', {}, h('h3', { style: 'font-size:1.1rem;margin-bottom:6px' }, 'Clear the bench'),
+        h('p.muted', {}, 'Erases your name, every answer, every tool and the build count on this device.'),
+        h('button.btn.warn', { on: { click: resetAll } }, 'Reset everything')))), 'The end');
+}
+function resetAll() {
+  if (!confirm('Reset everything? Your answers, tools and builds will be erased and you start again from sheet 1.')) return;
+  if (!confirm('Really sure? This sweeps the whole bench, and there’s no undo.')) return;
+  erase(); S = defaults(); toast('Bench cleared'); go('');
+}
+LL.resetAll = resetAll;
+
+route();
+})();
+</script>
+</body>
+</html>
