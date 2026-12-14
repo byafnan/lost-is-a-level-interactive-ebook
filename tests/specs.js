@@ -147,6 +147,13 @@
       sw.click();
     }
   });
+  await it('fast taps never zoom the page, pinch zoom still allowed', () => {
+    const ta = el => getComputedStyle(el).touchAction;
+    eq(ta(D2.documentElement), 'manipulation'); eq(ta(D2.getElementById('lights')), 'manipulation');
+    ok([...D2.querySelectorAll('button')].every(b => ['manipulation', 'none'].includes(ta(b))), 'every button');
+    const vp = D2.querySelector('meta[name=viewport]').content;
+    ok(!/user-scalable\s*=\s*no|maximum-scale\s*=\s*1\b/.test(vp), 'pinch zoom not blocked');
+  });
   await it('reset asks twice; cancelling either keeps everything', () => {
     let asked = 0; W2.confirm = () => { asked++; return asked === 1; };
     L2.resetAll(); eq(asked, 2); ok(L2.state().done[0], 'kept');

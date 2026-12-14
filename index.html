@@ -49,7 +49,9 @@ h1,h2,h3{margin:0;line-height:1.02;letter-spacing:-.025em;text-wrap:balance;font
 p{margin:0 0 .75em;text-wrap:pretty}
 a{color:var(--blue-2);text-underline-offset:3px}
 button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;-webkit-user-select:none;user-select:none}
+/* Fast taps must not trigger double-tap zoom on phones; pinch zoom still works. */
+html,body,button,a,input,textarea,label,svg{touch-action:manipulation}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hand{font-family:var(--f-h);font-weight:600;color:var(--blue);font-size:1.32em;line-height:1.15}
 .muted{color:var(--ink-2)}
