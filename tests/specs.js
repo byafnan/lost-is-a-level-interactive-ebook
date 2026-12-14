@@ -96,6 +96,7 @@
   await it('bench shows 8 sheets; only sheet 1 open', () => {
     const cards = D2.querySelectorAll('.sheetcard'); eq(cards.length, 8);
     ok(!cards[0].hasAttribute('aria-disabled')); ok(cards[1].getAttribute('aria-disabled') === 'true');
+    ok([...D2.querySelectorAll('.btn.warn')].some(x => x.textContent === 'Reset everything'), 'reset is on the bench from the start');
   });
   await it('a locked sheet link falls back to the bench', async () => {
     W2.location.hash = '#/level/5'; await wait(80); ok(D2.querySelector('.sheetcard'), 'bench rendered');
@@ -160,8 +161,10 @@
     asked = 0; W2.confirm = () => { asked++; return false; }; L2.resetAll(); eq(asked, 1); ok(L2.state().done[0], 'kept');
   });
   await it('reset after two yeses erases everything', async () => {
-    W2.confirm = () => true; L2.resetAll(); await wait(80);
+    W2.location.hash = ''; await wait(80); ok(localStorage.getItem('lostlevel.theme'), 'lights setting saved before');
+    W2.confirm = () => true; [...D2.querySelectorAll('.btn.warn')].find(x => x.textContent === 'Reset everything').click(); await wait(80);
     eq(L2.state(), L2.defaults()); eq(JSON.parse(localStorage.getItem(L2.KEY)), L2.defaults());
+    eq(localStorage.getItem('lostlevel.theme'), null, 'lights setting deleted');
   });
 
   // restore whatever the tester had

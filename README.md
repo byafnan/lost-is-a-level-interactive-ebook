@@ -29,7 +29,7 @@ The ideas come from Dan Koe's letter ["I'm 30. If you feel lost in your 20s, rea
 - **Each browser keeps its own copy.** A phone and a laptop don't share a bench, and clearing site data clears it.
 - **Lights.** The switch in the top corner flips between the daytime workshop and the after-hours blueprint look. It starts with your device's setting.
 - **Your ticket** can be saved as a PNG from sheet 8.
-- **Start again.** At the end, *Start build no. 2* keeps your answers and lets you circle a new ticket. *Reset everything* erases your name, answers, tools and builds. It asks twice before it does anything.
+- **Start again.** At the end, *Start build no. 2* keeps your answers and lets you circle a new ticket. *Reset everything*, at the bottom of the bench (and on the end page), deletes everything the book saved: your name, answers, tools, builds and the lights setting. It asks twice before it does anything.
 
 ## Develop
 

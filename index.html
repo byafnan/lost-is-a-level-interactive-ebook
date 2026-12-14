@@ -297,6 +297,8 @@ html,body,button,a,input,textarea,label,svg{touch-action:manipulation}
 'use strict';
 const LL = window.LL = {};
 const KEY = 'lostlevel.v1';
+// Theme lives in its own key so it follows the device, not the bench.
+const TKEY = 'lostlevel.theme';
 const N = 8;
 
 /* ---------- state ---------- */
@@ -324,7 +326,7 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
   catch (e) { if (!warned && document.body) { warned = true; toast('This browser won’t let the book save. Your answers last until you close the tab.'); } return false; }
 }
-function erase() { try { localStorage.removeItem(KEY); } catch (e) { /* storage blocked: nothing to erase */ } }
+function erase() { try { localStorage.removeItem(KEY); localStorage.removeItem(TKEY); } catch (e) { /* storage blocked: nothing to erase */ } }
 
 /* ---------- rules (pure, tested) ---------- */
 const unlocked = (i, st) => i === 0 || !!st.done[i - 1];
@@ -479,8 +481,6 @@ function toolSvg(t, real) {
 
 /* ---------- app ---------- */
 let S = load();
-// Theme lives in its own key so it follows the device, not the bench.
-const TKEY = 'lostlevel.theme';
 function theme(t) {
   document.documentElement.dataset.theme = t;
   const sw = document.getElementById('lights');
@@ -488,7 +488,8 @@ function theme(t) {
   document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#2a2622' : '#b48d5c';
 }
 let saved = null; try { saved = localStorage.getItem(TKEY); } catch (e) { /* no storage */ }
-theme(saved === 'dark' || saved === 'light' ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const sysTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+theme(saved === 'dark' || saved === 'light' ? saved : sysTheme());
 document.getElementById('lights').addEventListener('click', () => {
   const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   theme(t); try { localStorage.setItem(TKEY, t); } catch (e) { /* no storage */ }
@@ -561,7 +562,8 @@ function benchView() {
         h('p.muted', {}, 'Also on the bench: ', h('a', { href: 'https://byafnan.github.io/fix-your-life-interactive-ebook/' }, 'Fix Your Life'), ', the first book.')),
       h('div.paper', {}, h('span.tape.tr'),
         h('p', {}, 'Everything you write stays in this browser. Nothing is sent anywhere.'),
-        h('p.muted', {}, 'Each browser keeps its own copy. Clearing site data clears the bench.'))),
+        h('p.muted', {}, 'Each browser keeps its own copy.'),
+        resetBox())),
     h('p.copy', {}, '© Afnan Amirruddin. All rights reserved. Shared for viewing and learning.'));
   mount(view);
 }
@@ -974,14 +976,15 @@ function endView() {
       part('Builds started', h('p.counter', {}, String(S.builds)),
         h('p', {}, 'This is the infinite game. When this build is done, or dead, start the next one. Your notes stay pinned up. Only the circles and the ticket get wiped.'),
         h('button.btn', { on: { click: () => { S.builds++; S.picks = {}; save(); toast('Build no. ' + S.builds + '. Go.'); go('/level/' + N); } } }, `Start build no. ${S.builds + 1}`)),
-      h('div.danger', {}, h('h3', { style: 'font-size:1.1rem;margin-bottom:6px' }, 'Clear the bench'),
-        h('p.muted', {}, 'Erases your name, every answer, every tool and the build count on this device.'),
-        h('button.btn.warn', { on: { click: resetAll } }, 'Reset everything')))), 'The end');
+      resetBox())), 'The end');
 }
+const resetBox = () => h('div.danger', {}, h('h3', { style: 'font-size:1.1rem;margin-bottom:6px' }, 'Clear the bench'),
+  h('p.muted', {}, 'Erases everything this book saved on this device: your name, every answer, every tool, the build count and the lights setting.'),
+  h('button.btn.warn', { on: { click: resetAll } }, 'Reset everything'));
 function resetAll() {
-  if (!confirm('Reset everything? Your answers, tools and builds will be erased and you start again from sheet 1.')) return;
+  if (!confirm('Reset everything? Your name, answers, tools, builds and lights setting will be deleted and you start again from sheet 1.')) return;
   if (!confirm('Really sure? This sweeps the whole bench, and there’s no undo.')) return;
-  erase(); S = defaults(); toast('Bench cleared'); go('');
+  erase(); S = defaults(); theme(sysTheme()); toast('Bench cleared, everything deleted'); go('');
 }
 LL.resetAll = resetAll;
 
